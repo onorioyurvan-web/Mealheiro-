@@ -1,0 +1,328 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Meu mealheiro</title>
+<meta name="claude:search" content="Controlo de poupança pessoal. Anota-se o que se guardou, retirou e gastou, define-se uma meta e vê-se o gráfico da poupança e o tempo que falta.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* coluna única: meta, registo, gráficos, histórico */
+:root{--bg:#eef3f0;--card:#fff;--fg:#14251f;--mut:#566a62;--line:#cfdcd5;--c1:#0b7a5a;--c2:#45c99c;--acc:var(--c1);--on:#fff;--neg:#b3403a;--spend:#a86a0c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1714;--card:#16231e;--fg:#e6f0eb;--mut:#9db1a8;--line:#2b3d35;--acc:var(--c2);--on:#06231a;--neg:#f08a82;--spend:#e5a94b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1714;--card:#16231e;--fg:#e6f0eb;--mut:#9db1a8;--line:#2b3d35;--acc:var(--c2);--on:#06231a;--neg:#f08a82;--spend:#e5a94b;color-scheme:dark}
+*{box-sizing:border-box}
+:root[data-cor="azul"]{--c1:#1d5fc4;--c2:#7fb0ff}
+:root[data-cor="roxo"]{--c1:#6d3fc0;--c2:#bb9cff}
+:root[data-cor="rosa"]{--c1:#b52f6e;--c2:#ff8fc0}
+:root[data-cor="laranja"]{--c1:#a84b0c;--c2:#ffa766}
+:root[data-cor="pb"]{--bg:#fff;--card:#fff;--fg:#000;--mut:#555;--line:#ccc;--c1:#000;--c2:#fff;--neg:#000;--spend:#999}
+@media (prefers-color-scheme:dark){:root[data-cor="pb"]:not([data-theme="light"]){--bg:#000;--card:#111;--fg:#fff;--mut:#aaa;--line:#333;--on:#000;--neg:#fff;--spend:#777}}
+:root[data-cor="pb"][data-theme="dark"]{--bg:#000;--card:#111;--fg:#fff;--mut:#aaa;--line:#333;--on:#000;--neg:#fff;--spend:#777}
+.ap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.ap>div{display:flex;gap:6px}
+.cor{width:32px;height:32px;padding:0;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.cor[aria-pressed="true"]{box-shadow:0 0 0 2px var(--fg)}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:640px;margin:0 auto;padding-block:20px 40px;display:flex;flex-direction:column;gap:14px}
+h1,h2,.big,.stat b{font-family:"Space Grotesk",system-ui,sans-serif;margin:0}
+h1{font-size:24px}h2{font-size:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.big{font-size:40px;font-variant-numeric:tabular-nums;line-height:1.1;overflow-wrap:anywhere}
+.mut{color:var(--mut);margin:0;font-size:13px}
+.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat b{display:block;font-size:18px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);min-width:0}.wide{grid-column:1/-1}
+input,select,button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-width:0;width:100%}
+button{cursor:pointer;font-weight:600;width:auto}
+.main{background:var(--acc);color:var(--on);border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.types{display:flex;gap:6px}.types button{flex:1;padding-inline:4px}.types button[aria-pressed="true"]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--mut);font-size:11px}
+ul{list-style:none;margin:0;padding:0}li{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}li div{flex:1;min-width:0;overflow-wrap:anywhere}li b{white-space:nowrap;font-variant-numeric:tabular-nums}
+li button{padding:4px 8px;font-size:12px;font-weight:500}
+.g{color:var(--acc)}.r{color:var(--neg)}.s{color:var(--spend)}
+</style>
+<main>
+<div class="ap"><h1>Meu mealheiro</h1><button type="button" id="tema">Modo escuro</button></div>
+<div class="ap"><span class="mut">Cor do site</span><div role="group" aria-label="Cor do site"><button type="button" class="cor" data-c="verde" aria-label="Cor verde" style="background:#0b7a5a"></button><button type="button" class="cor" data-c="azul" aria-label="Cor azul" style="background:#1d5fc4"></button><button type="button" class="cor" data-c="roxo" aria-label="Cor roxo" style="background:#6d3fc0"></button><button type="button" class="cor" data-c="rosa" aria-label="Cor rosa" style="background:#b52f6e"></button><button type="button" class="cor" data-c="laranja" aria-label="Cor laranja" style="background:#a84b0c"></button><button type="button" class="cor" data-c="pb" aria-label="Preto e branco" style="background:linear-gradient(135deg,#000 50%,#fff 50%)"></button></div></div>
+<p class="mut" id="status" role="status">A carregar os teus dados…</p>
+
+<section id="conta" hidden>
+<h2>A tua conta</h2>
+<form id="login">
+<label class="wide">E-mail<input id="email" type="email" autocomplete="username" required></label>
+<label class="wide">Palavra-passe<input id="senha" type="password" autocomplete="current-password" minlength="6" required></label>
+<button class="main" value="entrar">Entrar</button>
+<button value="criar">Criar conta</button>
+</form>
+<button type="button" id="sair" hidden>Sair</button>
+<p class="mut" id="contaMsg" role="status"></p>
+</section>
+
+<section>
+<h2>Estabelecer uma meta</h2>
+<form id="m">
+<label class="wide">Para quê<input id="nome" maxlength="60" placeholder="ex.: comprar um computador"></label>
+<label>Valor da meta<input id="alvo" inputmode="decimal" autocomplete="off" required></label>
+<label>Moeda<select id="moeda"><option>MT</option><option>US$</option><option>€</option><option>R$</option><option>Kz</option><option>R</option></select></label>
+<label class="wide">Prazo (opcional)<input id="prazo" type="date"></label>
+<button class="main wide" id="saveMeta" disabled>Guardar meta</button>
+</form>
+</section>
+
+<section>
+<p class="mut">Poupança atual</p>
+<div class="big" id="saldo">—</div>
+<div class="bar"><i id="prog"></i></div>
+<p class="mut" id="metaTxt">Define uma meta acima.</p>
+<div class="stats">
+<div class="stat"><span class="mut">Guardei hoje</span><b id="hg" class="g">—</b></div>
+<div class="stat"><span class="mut">Retirei hoje</span><b id="hr" class="r">—</b></div>
+<div class="stat"><span class="mut">Falta para a meta</span><b id="falta">—</b></div>
+<div class="stat"><span class="mut">Tempo estimado</span><b id="tempo">—</b></div>
+<div class="stat"><span class="mut">Este mês (guardado − retirado)</span><b id="mes">—</b></div>
+<div class="stat"><span class="mut">Gastos este mês</span><b id="gmes">—</b></div>
+</div>
+<p class="mut" id="ritmo"></p>
+</section>
+
+<section>
+<h2>Anotar valor</h2>
+<div class="types" role="group" aria-label="Tipo">
+<button type="button" data-t="guardar" aria-pressed="true">Guardei</button>
+<button type="button" data-t="retirar" aria-pressed="false">Retirei</button>
+<button type="button" data-t="gasto" aria-pressed="false">Gastei</button>
+</div>
+<p class="mut" id="dica"></p>
+<form id="f">
+<label>Valor<input id="valor" inputmode="decimal" autocomplete="off" required></label>
+<label>Data<input id="data" type="date" required></label>
+<label class="wide">Nota (opcional)<input id="nota" maxlength="80" placeholder="ex.: salário, transporte, comida"></label>
+<button class="main wide" id="add" disabled>Anotar</button>
+</form>
+</section>
+
+<section><h2>Gráfico da poupança</h2><div id="g1"></div></section>
+<section><h2>Por mês</h2><p class="mut"><span class="g">■</span> poupança líquida &nbsp; <span class="s">■</span> gastos</p><div id="g2"></div></section>
+<section><h2>Histórico</h2><ul id="hist"></ul></section>
+<section>
+<h2>Cópia de segurança</h2>
+<p class="mut">Exporta um ficheiro com a meta e todos os registos. Guarda-o noutro sítio, por exemplo no e-mail. Ao repor, nenhum registo atual é apagado.</p>
+<button type="button" class="main" id="exp" disabled>Exportar cópia</button>
+<button type="button" id="imp" disabled>Repor a partir de uma cópia</button>
+<input type="file" id="ficheiro" accept=".json,application/json" hidden>
+<p class="mut" id="copiaMsg" role="status"></p>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Cola aqui os dados do teu projeto Supabase
+const SUPABASE_URL="COLOCA_AQUI_O_URL";
+const SUPABASE_KEY="COLOCA_AQUI_A_CHAVE_PUBLICAVEL";
+const $=id=>document.getElementById(id);
+let meta=null, itens=[], tipo="guardar", col=null, local=false;
+const pad=n=>String(n).padStart(2,"0");
+const hoje=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const dia=s=>Date.parse(s+"T00:00:00Z")/864e5;
+const br=s=>s.split("-").reverse().join("/");
+const num=s=>{s=String(s).replace(/\s/g,"");if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");const n=Number(s);return isFinite(n)&&n>0?Math.round(n*100)/100:null};
+const fmt=n=>(n<0?"−":"")+Math.abs(n).toLocaleString("pt-PT",{maximumFractionDigits:2})+" "+(meta?.moeda||"MT");
+const sinal=i=>i.t==="guardar"?i.v:i.t==="retirar"?-i.v:0;
+const soma=a=>Math.round(a.reduce((x,y)=>x+y,0)*100)/100;
+const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const dicas={guardar:"Dinheiro que puseste na poupança. O saldo sobe.",retirar:"Dinheiro que tiraste da poupança. O saldo desce.",gasto:"Despesa do dia a dia. Não mexe na poupança."};
+function setTipo(t){tipo=t;document.querySelectorAll(".types button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));$("dica").textContent=dicas[t]}
+
+function render(){
+ const ord=[...itens].sort((a,b)=>a.d.localeCompare(b.d)||a.c-b.c);
+ const saldo=soma(ord.map(sinal)), mesAt=hoje().slice(0,7), doMes=ord.filter(i=>i.d.startsWith(mesAt));
+ $("saldo").textContent=fmt(saldo);
+ for(const[id,k]of[["hg","guardar"],["hr","retirar"]])$(id).textContent=fmt(soma(ord.filter(i=>i.d===hoje()&&i.t===k).map(i=>i.v)));
+ $("mes").textContent=fmt(soma(doMes.map(sinal)));
+ $("gmes").textContent=fmt(soma(doMes.filter(i=>i.t==="gasto").map(i=>i.v)));
+ const mov=ord.filter(i=>i.t!=="gasto"&&i.d<=hoje());
+ let ritmo=0;
+ if(mov.length){const dias=Math.max(30,dia(hoje())-dia(mov[0].d)+1);ritmo=soma(mov.map(sinal))/dias*30.44}
+ $("ritmo").textContent=mov.length?"Ritmo médio: "+fmt(Math.round(ritmo))+" por mês. A estimativa conta pelo menos 30 dias, por isso no início é aproximada.":"";
+ if(meta?.alvo){
+  const falta=Math.max(0,meta.alvo-saldo), pct=Math.max(0,Math.min(100,saldo/meta.alvo*100));
+  $("prog").style.width=pct+"%";
+  $("metaTxt").textContent=Math.floor(pct)+"% de "+fmt(meta.alvo)+(meta.nome?" para "+meta.nome:"");
+  $("falta").textContent=fmt(falta);
+  if(!falta)$("tempo").textContent="Meta atingida";
+  else if(ritmo<=0)$("tempo").textContent="Sem previsão ainda";
+  else{const m=falta/ritmo;$("tempo").textContent=m<1?"cerca de "+Math.ceil(m*30.44)+" dias":m>600?"mais de 50 anos":"cerca de "+Math.ceil(m)+(Math.ceil(m)===1?" mês":" meses")}
+  if(meta.prazo&&falta){const d=dia(meta.prazo)-dia(hoje());$("ritmo").textContent+=d>0?" Para cumprir o prazo de "+br(meta.prazo)+", guarda "+fmt(Math.ceil(falta/Math.max(1,d/30.44)))+(d>30?" por mês.":" até lá."):" O prazo de "+br(meta.prazo)+" já passou."}
+ }else{$("prog").style.width="0";$("metaTxt").textContent="Define uma meta acima.";$("falta").textContent="—";$("tempo").textContent="—"}
+ linha(mov);barras(ord);
+ const h=$("hist");h.replaceChildren();
+ if(!ord.length)h.append(el("li","Ainda não anotaste nada. O primeiro valor aparece aqui.","mut"));
+ ord.reverse().forEach(i=>{
+  const li=el("li"),d=el("div",i.nota||{guardar:"Guardei",retirar:"Retirei",gasto:"Gastei"}[i.t]);
+  d.append(el("p",br(i.d)+" · "+{guardar:"guardado",retirar:"retirado",gasto:"gasto"}[i.t],"mut"));
+  const v=el("b",(i.t==="guardar"?"+":"−")+fmt(i.v),{guardar:"g",retirar:"r",gasto:"s"}[i.t]);
+  const x=el("button","Apagar");x.type="button";
+  x.onclick=()=>{if(x.dataset.ok){apagar(i.id)}else{x.dataset.ok=1;x.textContent="Confirmar?";setTimeout(()=>{delete x.dataset.ok;x.textContent="Apagar"},3000)}};
+  li.append(d,v,x);h.append(li)});
+}
+const NS="http://www.w3.org/2000/svg";
+function s(tag,at,txt){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;return e}
+const curto=n=>n.toLocaleString("pt-PT",{notation:"compact",maximumFractionDigits:1});
+function linha(mov){
+ const box=$("g1");box.replaceChildren();
+ if(!mov.length){box.append(el("p","O gráfico aparece quando anotares o primeiro valor guardado.","mut"));return}
+ let ac=0;const m=new Map();mov.forEach(i=>{ac+=sinal(i);m.set(i.d,ac)});
+ const p=[...m].map(([d,v])=>[dia(d),v]);
+ const x0=p[0][0]-1,x1=Math.max(dia(hoje()),x0+1),alvo=meta?.alvo||0;
+ const hi=Math.max(alvo,0,...p.map(a=>a[1]))*1.1||1,lo=Math.min(0,...p.map(a=>a[1]));
+ const X=d=>46+(d-x0)/(x1-x0)*290,Y=v=>170-(v-lo)/(hi-lo)*155;
+ const g=s("svg",{viewBox:"0 0 340 195",role:"img","aria-label":"Evolução da poupança"});
+ [lo,(lo+hi)/2,hi].forEach(v=>{g.append(s("line",{x1:46,x2:336,y1:Y(v),y2:Y(v),stroke:"var(--line)"}),s("text",{x:40,y:Y(v)+4,"text-anchor":"end"},curto(v)))});
+ let path="M"+X(x0)+" "+Y(0),u=0;p.forEach(([d,v])=>{path+=" H"+X(d)+" V"+Y(v);u=v});path+=" H"+X(x1);
+ g.append(s("path",{d:path+" V"+Y(0)+" Z",fill:"var(--acc)","fill-opacity":.15}),s("path",{d:path,fill:"none",stroke:"var(--acc)","stroke-width":2.5}),s("circle",{cx:X(x1),cy:Y(u),r:4,fill:"var(--acc)"}));
+ if(alvo)g.append(s("line",{x1:46,x2:336,y1:Y(alvo),y2:Y(alvo),stroke:"var(--fg)","stroke-dasharray":"5 4"}),s("text",{x:336,y:Y(alvo)-4,"text-anchor":"end"},"meta"));
+ const rot=d=>br(new Date(d*864e5).toISOString().slice(0,10)).slice(0,5);
+ g.append(s("text",{x:46,y:190},rot(x0+1)),s("text",{x:336,y:190,"text-anchor":"end"},"hoje"));
+ box.append(g);
+}
+function barras(ord){
+ const box=$("g2");box.replaceChildren();
+ const agora=new Date(),ms=[];
+ for(let k=5;k>=0;k--){const d=new Date(agora.getFullYear(),agora.getMonth()-k,1),key=d.getFullYear()+"-"+pad(d.getMonth()+1),a=ord.filter(i=>i.d.startsWith(key));
+  ms.push({n:["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"][d.getMonth()],p:soma(a.map(sinal)),g:soma(a.filter(i=>i.t==="gasto").map(i=>i.v))})}
+ const hi=Math.max(...ms.map(m=>Math.max(m.p,m.g,0))),lo=Math.min(0,...ms.map(m=>m.p));
+ if(!hi&&!lo){box.append(el("p","Sem movimentos nos últimos 6 meses.","mut"));return}
+ const Y=v=>125-(v-lo)/(hi-lo)*110;
+ const g=s("svg",{viewBox:"0 0 340 148",role:"img","aria-label":"Poupança líquida e gastos por mês"});
+ ms.forEach((m,i)=>{const x=46+i*49;[[m.p,m.p<0?"var(--neg)":"var(--acc)",0],[m.g,"var(--spend)",18]].forEach(([v,c,o])=>{if(v){const r=s("rect",{x:x+o+5,width:16,y:Math.min(Y(v),Y(0)),height:Math.abs(Y(v)-Y(0)),fill:c});r.append(s("title",{},fmt(v)));g.append(r)}});g.append(s("text",{x:x+22,y:143,"text-anchor":"middle"},m.n))});
+ g.append(s("line",{x1:46,x2:340,y1:Y(0),y2:Y(0),stroke:"var(--mut)"}),s("text",{x:40,y:Y(hi)+4,"text-anchor":"end"},curto(hi)),s("text",{x:40,y:Y(0)+4,"text-anchor":"end"},"0"));
+ box.append(g);
+}
+
+function lerLocal(){try{return JSON.parse(localStorage.getItem("mealheiro"))||{}}catch{return{}}}
+function gravarLocal(){try{localStorage.setItem("mealheiro",JSON.stringify({meta,itens}));return true}catch{return false}}
+async function gravar(id,dados){
+ if(local){if(!gravarLocal())throw 0}
+ else await col.doc(id).set(dados);
+}
+async function apagar(id){
+ const antes=itens;itens=itens.filter(i=>i.id!==id);render();
+ try{if(local){if(!gravarLocal())throw 0}else await col.doc(id).delete()}
+ catch{itens=antes;render();$("status").textContent="Não foi possível apagar. Tenta de novo."}
+}
+function preencherMeta(){if(meta&&!$("m").contains(document.activeElement)){$("nome").value=meta.nome||"";$("alvo").value=String(meta.alvo).replace(".",",");$("moeda").value=meta.moeda;$("prazo").value=meta.prazo||""}}
+function pronto(msg){$("status").textContent=msg;$("add").disabled=$("saveMeta").disabled=$("exp").disabled=$("imp").disabled=false;preencherMeta();render()}
+
+document.querySelectorAll(".types button").forEach(b=>b.onclick=()=>setTipo(b.dataset.t));
+$("f").onsubmit=async e=>{e.preventDefault();
+ const v=num($("valor").value);if(!v){$("status").textContent="Escreve um valor maior que zero, por exemplo 1500 ou 250,50.";return}
+ const id="i"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const it={t:tipo,v,d:$("data").value,nota:$("nota").value.trim(),c:Date.now()};
+ itens=[...itens.filter(i=>i.id!==id),{...it,id}];
+ $("valor").value="";$("nota").value="";render();
+ try{await gravar(id,it);$("status").textContent="Anotado: "+fmt(v)+"."}
+ catch{itens=itens.filter(i=>i.id!==id);render();$("valor").value=String(v);$("status").textContent="Não foi possível guardar. Tenta de novo."}
+};
+$("m").onsubmit=async e=>{e.preventDefault();
+ const alvo=num($("alvo").value);if(!alvo){$("status").textContent="Escreve o valor da meta, por exemplo 20000.";return}
+ const antes=meta;meta={nome:$("nome").value.trim(),alvo,moeda:$("moeda").value,prazo:$("prazo").value};render();
+ try{await gravar("meta",meta);$("status").textContent="Meta guardada."}
+ catch{meta=antes;render();$("status").textContent="Não foi possível guardar a meta. Tenta de novo."}
+};
+
+const msgCopia=t=>{$("copiaMsg").textContent=t};
+$("exp").onclick=()=>{
+ const url=URL.createObjectURL(new Blob([JSON.stringify({app:"mealheiro",versao:1,meta,itens},null,1)],{type:"application/json"}));
+ const a=el("a");a.href=url;a.download="mealheiro-"+hoje()+".json";document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),10000);
+ msgCopia("Cópia criada com "+itens.length+" registos. Confirma que o ficheiro aparece nas transferências.");
+};
+const valido=i=>i&&typeof i.id==="string"&&/^i[a-z0-9]+$/.test(i.id)&&["guardar","retirar","gasto"].includes(i.t)&&Number.isFinite(i.v)&&i.v>0&&/^\d{4}-\d{2}-\d{2}$/.test(i.d);
+$("imp").onclick=()=>$("ficheiro").click();
+$("ficheiro").onchange=async()=>{
+ const f=$("ficheiro").files[0];$("ficheiro").value="";if(!f)return;
+ let c;try{c=JSON.parse(await f.text())}catch{}
+ if(c?.app!=="mealheiro"||!Array.isArray(c.itens)){msgCopia("Este ficheiro não é uma cópia do mealheiro.");return}
+ const novos=c.itens.filter(valido).map(i=>({id:i.id,t:i.t,v:i.v,d:i.d,nota:String(i.nota||"").slice(0,80),c:Number(i.c)||0}));
+ const m=c.meta;
+ const novaMeta=!meta&&m&&Number.isFinite(m.alvo)&&m.alvo>0?{nome:String(m.nome||"").slice(0,60),alvo:m.alvo,moeda:String(m.moeda||"MT"),prazo:String(m.prazo||"")}:null;
+ const ids=new Set(novos.map(i=>i.id));
+ itens=[...itens.filter(i=>!ids.has(i.id)),...novos];
+ if(novaMeta)meta=novaMeta;
+ preencherMeta();render();msgCopia("A repor…");
+ try{
+  if(local){if(!gravarLocal())throw 0}
+  else{for(const{id,...r}of novos)await col.doc(id).set(r);if(novaMeta)await col.doc("meta").set(novaMeta)}
+  const fora=c.itens.length-novos.length;
+  msgCopia("Repostos "+novos.length+" registos."+(fora?" Ignorados por estarem incompletos: "+fora+".":""));
+ }catch{msgCopia("Não foi possível gravar tudo. Tenta repor o mesmo ficheiro outra vez.")}
+};
+
+const R=document.documentElement,mq=matchMedia("(prefers-color-scheme: dark)");
+const escuro=()=>(R.getAttribute("data-theme")||(mq.matches?"dark":"light"))==="dark";
+let visual={};try{visual=JSON.parse(localStorage.getItem("mealheiro-visual"))||{}}catch{}
+function aplicar(){
+ if(visual.tema)R.setAttribute("data-theme",visual.tema);
+ R.setAttribute("data-cor",visual.cor||"verde");
+ $("tema").textContent=escuro()?"Modo claro":"Modo escuro";
+ document.querySelectorAll(".cor").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===(visual.cor||"verde")));
+}
+function guardarVisual(){aplicar();try{localStorage.setItem("mealheiro-visual",JSON.stringify(visual))}catch{}}
+$("tema").onclick=()=>{visual.tema=escuro()?"light":"dark";guardarVisual()};
+document.querySelectorAll(".cor").forEach(b=>b.onclick=()=>{visual.cor=b.dataset.c;guardarVisual()});
+mq.addEventListener?.("change",aplicar);
+new MutationObserver(()=>{$("tema").textContent=escuro()?"Modo claro":"Modo escuro"}).observe(R,{attributeFilter:["data-theme"]});
+aplicar();
+$("data").value=hoje();setTipo("guardar");render();
+const configurado=!SUPABASE_URL.includes("COLOCA")&&!SUPABASE_KEY.includes("COLOCA");
+const botoes=v=>["add","saveMeta","exp","imp"].forEach(id=>$(id).disabled=!v);
+// imita a coleção usada pelo resto do código (doc(id).set / delete)
+function colecao(sb){
+ const t=()=>sb.from("registos"),ok=r=>{if(r.error)throw r.error};
+ return{doc:id=>({
+  set:async dados=>ok(await t().upsert({id,dados},{onConflict:"user_id,id"})),
+  delete:async()=>ok(await t().delete().eq("id",id))
+ })};
+}
+async function carregar(sb){
+ let docs=[];
+ for(let de=0;;de+=1000){
+  const{data,error}=await sb.from("registos").select("id,dados").order("id").range(de,de+999);
+  if(error)throw error;
+  docs=docs.concat(data.map(r=>({...r.dados,id:r.id})));
+  if(data.length<1000)break;
+ }
+ const m=docs.find(d=>d.id==="meta");
+ if(m){const{id,...r}=m;meta=r}
+ itens=docs.filter(d=>d.id!=="meta");
+}
+if(!configurado){
+ local=true;const g=lerLocal();meta=g.meta||null;itens=g.itens||[];
+ pronto("Supabase ainda não configurado. Os valores ficam só neste navegador.");
+}else if(!window.supabase){
+ $("status").textContent="Não foi possível carregar o Supabase. Verifica a ligação e atualiza a página.";
+}else{
+ const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ col=colecao(sb);
+ let uid=null;
+ $("conta").hidden=false;
+ sb.auth.onAuthStateChange((ev,sessao)=>setTimeout(async()=>{
+  const novo=sessao?.user?.id||null;
+  if(uid&&novo!==uid){location.reload();return}
+  if(!novo){$("status").textContent="Entra na tua conta para veres os teus valores.";return}
+  if(uid)return;
+  uid=novo;$("login").hidden=true;$("sair").hidden=false;$("contaMsg").textContent=sessao.user.email;
+  try{await carregar(sb);botoes(true);pronto("Os teus valores ficam guardados na tua conta.")}
+  catch{$("status").textContent="Não foi possível carregar os dados. Atualiza a página."}
+ },0));
+ $("login").onsubmit=async e=>{e.preventDefault();
+  const cred={email:$("email").value.trim(),password:$("senha").value};
+  const criar=e.submitter?.value==="criar";
+  $("contaMsg").textContent="Um momento…";
+  const{data,error}=criar?await sb.auth.signUp(cred):await sb.auth.signInWithPassword(cred);
+  $("contaMsg").textContent=error?"Não foi possível: "+error.message:(criar&&!data.session?"Confirma o teu e-mail e depois entra.":"");
+ };
+ $("sair").onclick=()=>sb.auth.signOut();
+}
+</script>
+
+</body></html>
