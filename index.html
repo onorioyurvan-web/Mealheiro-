@@ -37,7 +37,7 @@ body{background:radial-gradient(700px 320px at 50% -80px,#2b2b33,transparent) fi
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 // Configura o URL e a chave publicável do teu projecto Supabase.
-const SUPABASE_URL='COLOCA_AQUI_O_URL';const SUPABASE_KEY='COLOCA_AQUI_A_CHAVE_PUBLICAVEL';
+const SUPABASE_URL='https://eyibnkmdwwoysvictjqx.supabase.co';const SUPABASE_KEY='sb_publishable_dUPDZEbZOrLO_oxudLObOQ_jNwCfWRP';
 const $=id=>document.getElementById(id);const fmt=n=>Number(n||0).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' MT';const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};const uid=()=>crypto.randomUUID?crypto.randomUUID():'id'+Date.now()+Math.random().toString(36).slice(2);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let sb=null,user=null,goals=[],moves=[],page='home',editing=null,localMode=false;const localKey=()=>`mealheiro-v2-${user?.id||'local'}`;
 let toastTimer;function toast(s){$('toast').textContent=s;$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),3500)}function money(v){return fmt(v)}function sum(a){return a.reduce((x,y)=>x+Math.round(Number(y)*100),0)/100}
